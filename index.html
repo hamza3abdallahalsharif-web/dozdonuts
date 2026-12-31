@@ -1016,6 +1016,29 @@
   .g-badge { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--red-ink); font-weight: 900; display: flex; align-items: center; justify-content: center; color: #4285F4; flex-shrink: 0; }
   .g-rev-frame { width: 100%; height: 300px; border: 2px solid var(--red-ink); border-radius: 12px; background: #FFE8E9; }
 
+  #alarmBanner { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 300; display: none; align-items: center; gap: 10px; background: var(--red); color: #fff; border: 3px solid var(--gold); border-radius: 18px; padding: 10px 14px; font-weight: 900; font-size: 14px; box-shadow: 0 10px 30px rgba(26,6,8,0.5); max-width: calc(100% - 24px); }
+  #alarmBanner.on { display: flex; animation: alarmFlash 0.45s infinite alternate; }
+  @keyframes alarmFlash { from { background: var(--red); } to { background: var(--red-ink); } }
+  .alarm-ico { font-size: 22px; animation: alarmSpin 0.6s infinite alternate; }
+  @keyframes alarmSpin { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+  .bottom-nav-inner.six { grid-template-columns: repeat(6, 1fr); }
+  .bottom-nav-inner.six .btab { font-size: clamp(8.5px, 1.1vw, 11.5px); }
+  .data-wrap { overflow-x: auto; border: 2px solid #F3D9D9; border-radius: 14px; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-weight: 700; }
+  .data-table th { background: var(--red); color: #fff; padding: 9px 10px; text-align: start; font-size: 11.5px; letter-spacing: 0.4px; white-space: nowrap; }
+  .data-table td { padding: 8px 10px; border-bottom: 1.5px solid #F3D9D9; vertical-align: top; }
+  .data-table tr:nth-child(even) td { background: #FFF7F7; }
+  .data-table .ph { direction: ltr; unicode-bidi: plaintext; white-space: nowrap; }
+  .data-table .tm { white-space: nowrap; font-size: 11.5px; color: var(--muted); }
+  .data-table .oid { display: block; color: var(--red); font-weight: 900; font-size: 10.5px; }
+  .pin-chip { display: flex; align-items: center; gap: 8px; background: #FFE8E9; border: 2px dashed var(--red); border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 900; color: var(--red-deep); margin-top: 8px; flex-wrap: wrap; }
+  .map-pick { position: relative; height: 260px; border-radius: 16px; overflow: hidden; border: 2.5px solid var(--red-ink); background: #E8E4DE; touch-action: none; cursor: grab; }
+  .map-pick:active { cursor: grabbing; }
+  .map-tiles img { position: absolute; width: 256px; height: 256px; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 34px; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.4)); pointer-events: none; z-index: 3; }
+  .map-ctrl { position: absolute; top: 8px; inset-inline-end: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 4; }
+  .map-ctrl button { width: 36px; height: 36px; border-radius: 12px; border: 2px solid var(--red-ink); background: #fff; font-size: 17px; font-weight: 900; box-shadow: 2px 2px 0 var(--red-ink); cursor: pointer; }
+  .map-attr { position: absolute; bottom: 2px; inset-inline-end: 6px; font-size: 9px; background: rgba(255,255,255,0.8); padding: 1px 5px; border-radius: 6px; z-index: 4; color: #333; }
   .cf-items { max-height: 32vh; overflow-y: auto; border: 2px solid #F3D9D9; border-radius: 14px; padding: 4px 12px; background: #FFF7F7; }
   .cf-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1.5px dashed #EBCFCF; font-weight: 800; font-size: 13.5px; }
   .cf-row:last-child { border-bottom: none; }
@@ -1323,6 +1346,27 @@
     </div>
   </section>
 
+  <!-- ==================== SHEET DATA VIEW ==================== -->
+  <section class="view" id="view-data">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <h3 style="margin:0;" id="dataTitle">📊 Sheet Data</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-soft btn-sm" id="refreshDataBtn">🔄 Refresh Data</button>
+          <button class="btn btn-gold btn-sm" id="downloadDataBtn">⬇️ Download Data</button>
+        </div>
+      </div>
+      <p style="margin:0 0 10px; font-size:12px; font-weight:800; color:var(--muted);" id="dataSub">Live from your Google Sheet</p>
+      <div class="data-wrap">
+        <table class="data-table">
+          <thead><tr><th id="thName">Name</th><th id="thPhone">Phone</th><th id="thOrder">Order</th><th id="thTime">Time placed</th></tr></thead>
+          <tbody id="dataBody"></tbody>
+        </table>
+      </div>
+      <p class="pts-empty" id="dataEmpty" style="display:none;">No orders yet</p>
+    </div>
+  </section>
+
   <!-- ==================== CHECKOUT VIEW ==================== -->
   <section class="view" id="view-checkout">
     <div class="card">
@@ -1345,6 +1389,14 @@
       <div class="mode-row" id="chkModeRow"></div>
       <div class="field" id="addrFieldWrap" style="display:none;">
         <input type="text" id="deliveryAddr" class="input" placeholder="Delivery address..." />
+        <input type="text" id="deliveryExtra" class="input" style="margin-top:8px;" placeholder="Clarify more: building, floor, apartment, landmark…" />
+        <button type="button" class="btn btn-soft btn-sm" style="width:100%; margin-top:8px;" id="pickMapBtn" onclick="openMapPicker()">📍 Pick location on map</button>
+        <div class="pin-chip" id="pinChip" style="display:none;">
+          <span id="pinChipTxt">📍 Pin set</span>
+          <a id="pinGlink" href="#" target="_blank" rel="noopener" style="color:var(--red-deep);">Google Maps ↗</a>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openMapPicker()" id="pinChangeBtn">Change</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="clearPin()" id="pinClearBtn">✕</button>
+        </div>
       </div>
 
       <div id="chkItems"></div>
@@ -1533,6 +1585,12 @@
 <img class="mascot mascot-fab" data-doz-mascot alt="DO'Z mascot" onclick="mascotQuip()" />
 
 <!-- 4-TAB BOTTOM NAV -->
+<div id="alarmBanner">
+  <span class="alarm-ico">🚨</span>
+  <strong id="alarmTxt">NEW ORDER</strong>
+  <button class="btn btn-gold btn-sm" id="alarmStopBtn" onclick="stopAlarm()">🔕 Stop</button>
+</div>
+
 <nav class="bottom-nav">
   <div class="bottom-nav-inner">
     <button class="btab active" data-view="home">
@@ -1555,6 +1613,10 @@
     <button class="btab" data-view="percent">
       <span class="ico">🏷️</span>
       <span id="navPctLabel">My %</span>
+    </button>
+    <button class="btab" data-view="data" id="btabData" style="display:none;">
+      <span class="ico">📊</span>
+      <span id="navDataLbl">Sheet</span>
     </button>
   </div>
 </nav>
@@ -1627,6 +1689,27 @@
 
 
 <!-- MODAL: ORDER SENT -->
+<!-- MODAL: MAP PICKER -->
+<div class="modal-bg" id="mapModal">
+  <div class="modal-card">
+    <h3 class="graf" style="margin:0 0 4px; color:var(--red); font-size:20px;" id="mapTitle">📍 Pick your location</h3>
+    <p style="margin:0 0 10px; font-size:12px; font-weight:800; color:var(--muted);" id="mapHint">Drag the map — the pin stays in the middle</p>
+    <div class="map-pick" id="mapPick">
+      <div class="map-tiles" id="mapTiles"></div>
+      <div class="map-pin">📍</div>
+      <div class="map-ctrl">
+        <button type="button" onclick="mapZoom(1)">+</button>
+        <button type="button" onclick="mapZoom(-1)">−</button>
+        <button type="button" onclick="mapGeo()" id="mapGeoBtn">🎯</button>
+      </div>
+      <div class="map-attr">© OpenStreetMap</div>
+    </div>
+    <div class="pin-chip" style="margin:10px 0;"><span id="mapCoords">—</span><a id="mapGlink" href="#" target="_blank" rel="noopener" style="color:var(--red-deep);">Google Maps ↗</a></div>
+    <button class="btn btn-red" style="width:100%;" id="mapConfirmBtn" onclick="confirmMapPin()">✅ Confirm location</button>
+    <button class="btn btn-soft" style="width:100%; margin-top:8px;" id="mapCancelBtn" onclick="closeModal('mapModal')">Cancel</button>
+  </div>
+</div>
+
 <!-- MODAL: CONFIRM ORDER REVIEW (10s) -->
 <div class="modal-bg" id="confirmModal">
   <div class="modal-card">
@@ -1919,6 +2002,18 @@ const I18N = {
     cfSub: 'Check your items — confirm unlocks in 10 seconds',
     cfWait: s => `CONFIRM ORDER (${s})`, cfGo: 'CONFIRM ORDER ✅',
     cfBack: '← Back / edit', cfTotalLbl: 'Total',
+    navData: 'Sheet', dataTitle: '📊 Sheet Data', dataSub: 'Live from your Google Sheet',
+    refreshData: '🔄 Refresh Data', downloadData: '⬇️ Download Data',
+    thName: 'Name', thPhone: 'Phone', thOrder: 'Order', thTime: 'Time placed',
+    dataEmpty: 'No orders yet', dataSynced: '📊 Fresh from the Sheet', dataLocal: 'Offline — showing local orders',
+    dataUnlocked: '📊 Sheet data unlocked', dataDownloaded: '⬇️ Excel saved',
+    xId: 'Order ID', xName: 'Name', xPhone: 'Phone', xOrder: 'Order', xTime: 'Time placed', xStatus: 'Status', xTotal: 'Total',
+    pickMap: '📍 Pick location on map', pinSet: '📍 Pin set', pinChange: 'Change', pinClear: '✕',
+    mapTitle: '📍 Pick your location', mapHint: 'Drag the map — the pin stays in the middle',
+    mapConfirm: '✅ Confirm location', mapCancel: 'Cancel', myLoc: '🎯 My location',
+    geoFail: 'Location unavailable — drag the map',
+    extraPh: 'Clarify more: building, floor, apartment, landmark…',
+    alarmNew: '🚨 NEW ORDER', alarmStop: '🔕 Stop',
     empty: 'Empty',
     noResults: 'No results',
     add: '+ Add',
@@ -2035,6 +2130,18 @@ const I18N = {
     cfSub: 'راجع طلبك — التأكيد هيتفتح بعد ١٠ ثواني',
     cfWait: s => `أكد الطلب (${s})`, cfGo: 'أكد الطلب ✅',
     cfBack: '← ارجع عدّل', cfTotalLbl: 'الإجمالي',
+    navData: 'الشيت', dataTitle: '📊 بيانات الشيت', dataSub: 'مباشر من جوجل شيت',
+    refreshData: '🔄 تحديث البيانات', downloadData: '⬇️ تنزيل البيانات',
+    thName: 'الاسم', thPhone: 'الرقم', thOrder: 'الطلب', thTime: 'وقت الطلب',
+    dataEmpty: 'لسه مفيش طلبات', dataSynced: '📊 بيانات جديدة من الشيت', dataLocal: 'مفيش نت — بنعرض الطلبات المحلية',
+    dataUnlocked: '📊 بيانات الشيت اتفتحت', dataDownloaded: '⬇️ الإكسيل اتحفظ',
+    xId: 'رقم الطلب', xName: 'الاسم', xPhone: 'الرقم', xOrder: 'الطلب', xTime: 'وقت الطلب', xStatus: 'الحالة', xTotal: 'الإجمالي',
+    pickMap: '📍 اختار الموقع على الخريطة', pinSet: '📍 الموقع اتحدد', pinChange: 'تغيير', pinClear: '✕',
+    mapTitle: '📍 اختار موقعك', mapHint: 'اسحب الخريطة — الدبوس ثابت في النص',
+    mapConfirm: '✅ أكد الموقع', mapCancel: 'إلغاء', myLoc: '🎯 موقعي الحالي',
+    geoFail: 'مش قادرين نجيب موقعك — اسحب الخريطة',
+    extraPh: 'وضح أكتر: العمارة، الدور، الشقة، علامة مميزة…',
+    alarmNew: '🚨 طلب جديد وصل', alarmStop: '🔕 وقف الصوت',
     empty: 'فاضي',
     noResults: 'مفيش نتائج',
     add: '+ ضيف',
@@ -2169,6 +2276,7 @@ const state = {
   }, load('doz_store_v1', {})),
   reviews: load('doz_reviews_v1', []),
   pointsLog: load('doz_points_log_v1', []),
+  dataUser: false, sheetOrders: [], deliveryPin: load('doz_pin_v1', null),
   revRating: 5
 };
 
@@ -2389,6 +2497,27 @@ function applyLang() {
   document.getElementById('cfSub').textContent = tr.cfSub;
   document.getElementById('cfBackBtn').textContent = tr.cfBack;
   document.getElementById('cfTotalLbl').textContent = tr.cfTotalLbl;
+  document.getElementById('navDataLbl').textContent = tr.navData;
+  document.getElementById('dataTitle').textContent = tr.dataTitle;
+  document.getElementById('dataSub').textContent = tr.dataSub;
+  document.getElementById('refreshDataBtn').textContent = tr.refreshData;
+  document.getElementById('downloadDataBtn').textContent = tr.downloadData;
+  document.getElementById('thName').textContent = tr.thName;
+  document.getElementById('thPhone').textContent = tr.thPhone;
+  document.getElementById('thOrder').textContent = tr.thOrder;
+  document.getElementById('thTime').textContent = tr.thTime;
+  document.getElementById('dataEmpty').textContent = tr.dataEmpty;
+  document.getElementById('deliveryExtra').placeholder = tr.extraPh;
+  document.getElementById('pickMapBtn').textContent = tr.pickMap;
+  document.getElementById('pinChangeBtn').textContent = tr.pinChange;
+  document.getElementById('pinClearBtn').textContent = tr.pinClear;
+  document.getElementById('mapTitle').textContent = tr.mapTitle;
+  document.getElementById('mapHint').textContent = tr.mapHint;
+  document.getElementById('mapConfirmBtn').textContent = tr.mapConfirm;
+  document.getElementById('mapCancelBtn').textContent = tr.mapCancel;
+  document.getElementById('mapGeoBtn').title = tr.myLoc;
+  document.getElementById('alarmStopBtn').textContent = tr.alarmStop;
+  applyDataUser();
   document.getElementById('aboutTitle').textContent = tr.aboutTitle;
   document.getElementById('aboutTxt').textContent = tr.aboutTxt;
   document.getElementById('aboutChips').innerHTML = tr.chips.map(c => `<span class="vibe-chip">${esc(c)}</span>`).join('');
@@ -2440,6 +2569,7 @@ function goView(name) {
   if (name === 'games') renderGames();
   if (name === 'percent') renderPercent();
   if (name === 'checkout') renderCheckout();
+  if (name === 'data') { renderData(); fetchData(); }
   if (name === 'admin') renderAdmin();
   updateCartBar(name === 'checkout' || name === 'admin');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2607,6 +2737,12 @@ function renderCheckout() {
     }).join('');
   }
   document.getElementById('chkTotal').textContent = fmt(total);
+  const pin = state.deliveryPin;
+  document.getElementById('pinChip').style.display = pin ? 'flex' : 'none';
+  if (pin) {
+    document.getElementById('pinChipTxt').textContent = `${T().pinSet} (${pin.lat}, ${pin.lng})`;
+    document.getElementById('pinGlink').href = `https://maps.google.com/?q=${pin.lat},${pin.lng}`;
+  }
   const btn = document.getElementById('submitOrderBtn');
   btn.disabled = count === 0;
   btn.textContent = count ? tr.sendBtn(fmt(total)) : tr.empty;
@@ -2625,8 +2761,11 @@ function submitOrder() {
   const notes = document.getElementById('orderNotes').value.trim();
   const isDel = state.welMode === 'delivery';
   const addr = document.getElementById('deliveryAddr').value.trim();
+  const extra = document.getElementById('deliveryExtra').value.trim();
   if (isDel && addr.length < 6) { toast(T().addrReq); renderCheckout(); return; }
-  const finalNotes = isDel ? ((notes ? notes + ' | ' : '') + '📍 ' + addr) : notes;
+  const fullAddr = addr + (extra ? ' — ' + extra : '');
+  const pinLink = (isDel && state.deliveryPin) ? ` | 🗺️ https://maps.google.com/?q=${state.deliveryPin.lat},${state.deliveryPin.lng}` : '';
+  const finalNotes = isDel ? ((notes ? notes + ' | ' : '') + '📍 ' + fullAddr + pinLink) : notes;
   const rec = {
     type: 'new_order',
     orderId,
@@ -2641,7 +2780,7 @@ function submitOrder() {
     currency: state.settings.currency,
     notes: finalNotes,
     orderMode: state.welMode,
-    address: isDel ? addr : '',
+    address: isDel ? fullAddr + pinLink : '',
     status: 'Accepted'
   };
 
@@ -2651,6 +2790,251 @@ function submitOrder() {
   startConfirmCountdown();
   renderCheckout();
 }
+
+/* ==================== NEW ORDER ALARM (loud siren) ==================== */
+const BASE_TITLE = document.title;
+let alarmCtx = null, alarmNodes = null, alarmTimer = null;
+function ensureAudio() {
+  if (!alarmCtx) { try { alarmCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (alarmCtx && alarmCtx.state === 'suspended') alarmCtx.resume();
+}
+document.addEventListener('pointerdown', ensureAudio);
+function startAlarmSound() {
+  ensureAudio();
+  if (!alarmCtx) return;
+  stopAlarmSound();
+  const g = alarmCtx.createGain();
+  g.gain.value = 0.95;
+  g.connect(alarmCtx.destination);
+  const o1 = alarmCtx.createOscillator(), o2 = alarmCtx.createOscillator();
+  o1.type = 'square'; o2.type = 'sawtooth';
+  o1.connect(g); o2.connect(g);
+  const now = alarmCtx.currentTime;
+  for (let t = 0; t < 12; t += 0.7) {
+    o1.frequency.setValueAtTime(700, now + t);
+    o1.frequency.linearRampToValueAtTime(1250, now + t + 0.35);
+    o1.frequency.linearRampToValueAtTime(700, now + t + 0.7);
+    o2.frequency.setValueAtTime(350, now + t);
+    o2.frequency.linearRampToValueAtTime(625, now + t + 0.35);
+    o2.frequency.linearRampToValueAtTime(350, now + t + 0.7);
+  }
+  for (let t = 0; t < 12; t += 0.35) {
+    g.gain.setValueAtTime(0.95, now + t);
+    g.gain.linearRampToValueAtTime(0.55, now + t + 0.175);
+    g.gain.linearRampToValueAtTime(0.95, now + t + 0.35);
+  }
+  o1.start(now); o2.start(now);
+  o1.stop(now + 12); o2.stop(now + 12);
+  alarmNodes = { o1, o2, g };
+}
+function stopAlarmSound() {
+  if (alarmNodes) {
+    try { alarmNodes.o1.stop(); alarmNodes.o2.stop(); } catch (e) {}
+    try { alarmNodes.g.disconnect(); } catch (e) {}
+    alarmNodes = null;
+  }
+}
+function triggerAlarm(order) {
+  document.getElementById('alarmTxt').textContent = `${T().alarmNew} #${order.orderId || ''}`;
+  document.getElementById('alarmBanner').classList.add('on');
+  startAlarmSound();
+  if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400, 150, 400]);
+  document.title = '🚨 NEW ORDER! — ' + BASE_TITLE;
+  clearTimeout(alarmTimer);
+  alarmTimer = setTimeout(stopAlarm, 12000);
+}
+function stopAlarm() {
+  clearTimeout(alarmTimer);
+  stopAlarmSound();
+  document.getElementById('alarmBanner').classList.remove('on');
+  if (navigator.vibrate) navigator.vibrate(0);
+  document.title = BASE_TITLE;
+}
+
+/* ==================== SHEET DATA GATE (Ahmed Khalifa) ==================== */
+const DATA_USER_NAME = 'ahmed khalifa';
+const DATA_USER_PHONE = '01119957344';
+function normPhone(p) {
+  let d = String(p || '').replace(/[^0-9]/g, '');
+  if (d.startsWith('0020')) d = '0' + d.slice(4);
+  else if (d.startsWith('20') && d.length === 12) d = '0' + d.slice(2);
+  return d;
+}
+function isDataUser(c) {
+  return !!c && String(c.name || '').trim().toLowerCase().replace(/\s+/g, ' ') === DATA_USER_NAME && normPhone(c.phone) === DATA_USER_PHONE;
+}
+function applyDataUser() {
+  state.dataUser = isDataUser(state.customer);
+  document.getElementById('btabData').style.display = state.dataUser ? 'flex' : 'none';
+  document.querySelector('.bottom-nav-inner').classList.toggle('six', state.dataUser);
+}
+async function fetchData() {
+  const tr = T();
+  const btn = document.getElementById('refreshDataBtn');
+  btn.disabled = true; btn.textContent = '⏳';
+  const res = await loadSheet('admin_data');
+  btn.disabled = false; btn.textContent = tr.refreshData;
+  if (res && res.ok && Array.isArray(res.orders)) { state.sheetOrders = res.orders; toast(tr.dataSynced, true); }
+  else { state.sheetOrders = []; toast(tr.dataLocal); }
+  renderData();
+}
+function dataRows() {
+  const src = (state.sheetOrders && state.sheetOrders.length) ? state.sheetOrders : state.orders;
+  return src.map(o => ({
+    id: o.orderId || '',
+    name: o.customerName || '',
+    phone: o.customerPhone || '',
+    order: (o.items || []).map(i => `${i.qty}× ${i.name}${i.size ? ' (' + i.size + ')' : ''}`).join(', ') || (o.itemsSummary || ''),
+    time: o.timestamp || '',
+    status: o.status || 'Accepted',
+    total: Number(o.totalPayment) || 0
+  }));
+}
+function renderData() {
+  const rows = dataRows();
+  document.getElementById('dataEmpty').style.display = rows.length ? 'none' : 'block';
+  document.getElementById('dataBody').innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td class="ph">${esc(r.phone)}</td>
+      <td><small class="oid">#${esc(r.id)}</small>${esc(r.order)}</td>
+      <td class="tm">${esc(fmtWhen(r.time))}</td>
+    </tr>`).join('');
+}
+
+/* ==================== XLSX EXPORT (no libs) ==================== */
+function crc32(buf) {
+  let t = crc32.t;
+  if (!t) { t = crc32.t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = t[(c ^ buf[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const u16 = v => [v & 255, (v >> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  const parts = [], central = [];
+  let offset = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const head = [...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(23585), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(name.length), ...u16(0)];
+    parts.push(new Uint8Array(head), name, f.data);
+    central.push({ name, crc, sz, offset });
+    offset += head.length + name.length + sz;
+  });
+  const cdStart = offset, cd = [];
+  central.forEach(c => {
+    const h = [...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(23585), ...u32(c.crc), ...u32(c.sz), ...u32(c.sz), ...u16(c.name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(c.offset)];
+    cd.push(new Uint8Array(h), c.name);
+    offset += h.length + c.name.length;
+  });
+  const eocd = [...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(central.length), ...u16(central.length), ...u32(offset - cdStart), ...u32(cdStart), ...u16(0)];
+  const all = [...parts, ...cd, new Uint8Array(eocd)];
+  let total = 0; all.forEach(a => total += a.length);
+  const out = new Uint8Array(total);
+  let p = 0; all.forEach(a => { out.set(a, p); p += a.length; });
+  return out;
+}
+function buildXlsx(rows) {
+  const xesc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const colName = n => { let s = ''; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rows.forEach((r, ri) => {
+    xml += '<row r="' + (ri + 1) + '">';
+    r.forEach((v, ci) => {
+      const ref = colName(ci) + (ri + 1);
+      if (typeof v === 'number' && isFinite(v)) xml += '<c r="' + ref + '"><v>' + v + '</v></c>';
+      else xml += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xesc(v) + '</t></is></c>';
+    });
+    xml += '</row>';
+  });
+  xml += '</sheetData></worksheet>';
+  const enc = new TextEncoder();
+  return zipStore([
+    { name: '[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>') },
+    { name: '_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+    { name: 'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Orders" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+    { name: 'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>') },
+    { name: 'xl/worksheets/sheet1.xml', data: enc.encode(xml) }
+  ]);
+}
+function downloadXlsx(rows, fname) {
+  const blob = new Blob([buildXlsx(rows)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function downloadOrdersXlsx() {
+  const tr = T();
+  const rows = dataRows();
+  const head = [tr.xId, tr.xName, tr.xPhone, tr.xOrder, tr.xTime, tr.xStatus, tr.xTotal];
+  downloadXlsx([head, ...rows.map(r => [r.id, r.name, r.phone, r.order, fmtWhen(r.time), r.status, r.total])], `doz-orders-${today()}.xlsx`);
+  toast(tr.dataDownloaded, true);
+}
+
+/* ==================== MAP PICKER (Talabat-style) ==================== */
+let mapC = { lat: 30.037067, lng: 31.2135022 }, mapZ = 16, mapDrag = null, mapRaf = 0;
+function lng2px(lng, z) { return (lng + 180) / 360 * 256 * Math.pow(2, z); }
+function lat2px(lat, z) { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 256 * Math.pow(2, z); }
+function px2lng(x, z) { return x / (256 * Math.pow(2, z)) * 360 - 180; }
+function px2lat(y, z) { const n = Math.PI - 2 * Math.PI * y / (256 * Math.pow(2, z)); return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))); }
+function openMapPicker() {
+  const c = String(state.storeInfo.coords || '30.037067,31.2135022').split(',');
+  mapC = state.deliveryPin ? { lat: state.deliveryPin.lat, lng: state.deliveryPin.lng } : { lat: parseFloat(c[0]) || 30.037067, lng: parseFloat(c[1]) || 31.2135022 };
+  mapZ = 16;
+  openModal('mapModal');
+  renderMap();
+}
+function renderMap() {
+  const box = document.getElementById('mapPick');
+  const w = box.clientWidth || 320, h = box.clientHeight || 260;
+  const cx = lng2px(mapC.lng, mapZ), cy = lat2px(mapC.lat, mapZ);
+  const n = Math.pow(2, mapZ);
+  const x0 = Math.floor((cx - w / 2) / 256) - 1, x1 = Math.floor((cx + w / 2) / 256) + 1;
+  const y0 = Math.max(0, Math.floor((cy - h / 2) / 256) - 1), y1 = Math.min(n - 1, Math.floor((cy + h / 2) / 256) + 1);
+  let html = '';
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+    const wx = ((x % n) + n) % n;
+    html += `<img src="https://tile.openstreetmap.org/${mapZ}/${wx}/${y}.png" style="left:${Math.round(x * 256 - (cx - w / 2))}px; top:${Math.round(y * 256 - (cy - h / 2))}px;" alt="" />`;
+  }
+  document.getElementById('mapTiles').innerHTML = html;
+  const lat = +mapC.lat.toFixed(6), lng = +mapC.lng.toFixed(6);
+  document.getElementById('mapCoords').textContent = `📍 ${lat}, ${lng}`;
+  document.getElementById('mapGlink').href = `https://maps.google.com/?q=${lat},${lng}`;
+}
+function mapZoom(d) { mapZ = Math.max(3, Math.min(19, mapZ + d)); renderMap(); }
+function mapGeo() {
+  if (!navigator.geolocation) return toast(T().geoFail);
+  navigator.geolocation.getCurrentPosition(p => {
+    mapC = { lat: p.coords.latitude, lng: p.coords.longitude }; mapZ = 17; renderMap();
+  }, () => toast(T().geoFail), { timeout: 8000 });
+}
+function confirmMapPin() {
+  state.deliveryPin = { lat: +mapC.lat.toFixed(6), lng: +mapC.lng.toFixed(6) };
+  save('doz_pin_v1', state.deliveryPin);
+  closeModal('mapModal');
+  renderCheckout();
+  toast(T().pinSet, true);
+}
+function clearPin() { state.deliveryPin = null; save('doz_pin_v1', null); renderCheckout(); }
+(function () {
+  const box = document.getElementById('mapPick');
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('.map-ctrl')) return;
+    mapDrag = { x: e.clientX, y: e.clientY, cx: lng2px(mapC.lng, mapZ), cy: lat2px(mapC.lat, mapZ) };
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (!mapDrag) return;
+    const cx = mapDrag.cx - (e.clientX - mapDrag.x), cy = mapDrag.cy - (e.clientY - mapDrag.y);
+    mapC = { lat: px2lat(cy, mapZ), lng: px2lng(cx, mapZ) };
+    if (!mapRaf) mapRaf = requestAnimationFrame(() => { mapRaf = 0; renderMap(); });
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => box.addEventListener(ev, () => { mapDrag = null; }));
+})();
 
 /* ==================== CONFIRM ORDER: 10s REVIEW ==================== */
 let pendingOrder = null, cfIv = null;
@@ -2699,6 +3083,7 @@ async function finalizeOrder() {
   state.cart = [];
   save('doz_cart_v1', state.cart);
   document.getElementById('orderNotes').value = '';
+  document.getElementById('deliveryExtra').value = '';
 
   renderMenu();
   renderCheckout();
@@ -2712,6 +3097,7 @@ async function finalizeOrder() {
     <div style="margin-top:6px;">${rec.items.map(i => { const m = getMenu().find(x => x.name === i.name) || i; return `• ${i.qty}× ${esc(itemName(m))}${i.size?' ('+esc(sizeName(i.size))+')':''}`; }).join('<br>')}</div>
     <div style="margin-top:8px; font-size:18px; font-weight:900; color:var(--red);">${fmt(total)}</div>
   `;
+  if (state.adminOpen || state.dataUser) triggerAlarm(rec);
   pendingOrder = null;
   closeModal('confirmModal');
   openModal('sentModal');
@@ -2719,6 +3105,7 @@ async function finalizeOrder() {
 
 /* ==================== BUYER MY ORDERS + CONFIRM / REJECT + LIVE STATUS ==================== */
 function getBuyerOrders() {
+  if (state.adminOpen || state.dataUser) return state.orders;
   if (!state.customer || !state.customer.phone) return state.orders;
   const myPhone = state.customer.phone.replace(/[^0-9]/g, '');
   return state.orders.filter(o => {
@@ -2766,7 +3153,7 @@ function renderBuyerOrders() {
   }
   box.innerHTML = list.map(o => {
     const st = o.status || 'Accepted';
-    const canDecide = st !== 'Confirmed' && st !== 'Rejected';
+    const canDecide = (state.adminOpen || state.dataUser) && st !== 'Confirmed' && st !== 'Rejected';
     const itemsHtml = (Array.isArray(o.items) ? o.items : []).map(i => {
       const m = getMenu().find(x => x.name === i.name) || i;
       return `<div>• <strong>${i.qty}×</strong> ${esc(itemName(m))}${i.size ? ` <small style="color:var(--muted);">(${esc(sizeName(i.size))})</small>` : ''}</div>`;
@@ -2780,6 +3167,7 @@ function renderBuyerOrders() {
         </div>
         <span class="status-pill ${statusClass(st)}">${esc(statusLabel(st))}</span>
       </div>
+      ${(state.adminOpen || state.dataUser) ? `<div style="font-size:12px; font-weight:800; margin-top:6px;">👤 ${esc(o.customerName || '')} • <span style="direction:ltr; unicode-bidi:plaintext;">${esc(o.customerPhone || '')}</span></div>` : ''}
       <div style="font-size:13.5px; line-height:1.55;">${itemsHtml}</div>
       ${o.notes ? `<div style="font-size:12px; color:var(--muted); margin-top:6px;">📝 ${esc(o.notes)}</div>` : ''}
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1.5px dashed #EBCFCF;">
@@ -2805,13 +3193,16 @@ async function syncBuyerOrders() {
 
 function mergeOrders(remoteOrders) {
   const localMap = new Map(state.orders.map(o => [o.orderId, o]));
+  const fresh = [];
   remoteOrders.forEach(ro => {
     const prev = localMap.get(ro.orderId);
+    if (!prev && state.bootDone && ro.timestamp && (Date.now() - new Date(ro.timestamp).getTime()) < 120000) fresh.push(ro);
     const items = Array.isArray(ro.items) && ro.items.length ? ro.items : (prev ? prev.items : []);
     localMap.set(ro.orderId, Object.assign({}, prev || {}, ro, { items }));
   });
   state.orders = Array.from(localMap.values()).sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
   save('doz_orders_v1', state.orders);
+  if (fresh.length && (state.adminOpen || state.dataUser)) triggerAlarm(fresh[0]);
 }
 
 /* ==================== 5 DAILY GAMES ==================== */
@@ -3550,6 +3941,8 @@ document.getElementById('logoTapTarget').onclick = () => {
 
 document.getElementById('submitOrderBtn').onclick = submitOrder;
 document.getElementById('cfConfirmBtn').onclick = finalizeOrder;
+document.getElementById('refreshDataBtn').onclick = fetchData;
+document.getElementById('downloadDataBtn').onclick = downloadOrdersXlsx;
 document.getElementById('earnBtn').onclick = () => {
   const pct = Math.floor((state.customer.points || 0) / 1000) * 10;
   if (pct >= 10) {
@@ -3572,6 +3965,8 @@ document.getElementById('saveCustBtn').onclick = async () => {
   renderBuyerOrders();
   renderPercent();
   toast(T().hiToast(name), true);
+  applyDataUser();
+  if (state.dataUser) { toast(T().dataUnlocked, true); goView('data'); fetchData(); }
   sendSheet({ type: 'register_customer', customerName: name, customerPhone: phone, table: state.table, lang: state.lang });
 };
 
@@ -3920,6 +4315,18 @@ document.getElementById('copyScriptBtn').onclick = async () => {
 
 applyLang();
 goView('home');
+setTimeout(() => { state.bootDone = true; }, 3000);
+setInterval(() => {
+  if (!(state.adminOpen || state.dataUser)) return;
+  if (!(state.settings.sheetUrl || '').trim()) return;
+  loadSheet('admin_data').then(res => {
+    if (res && res.ok && Array.isArray(res.orders)) {
+      mergeOrders(res.orders);
+      if (document.getElementById('view-myorders').classList.contains('active')) renderBuyerOrders();
+      if (state.adminOpen) renderAdminOrders();
+    }
+  });
+}, 20000);
 if (!state.customer || !state.customer.name) {
   openModal('welcomeModal');
 } else if (state.settings.sheetUrl && state.customer.phone) {
