@@ -1163,6 +1163,7 @@
         <button onclick="goHome('visitSec')" id="tlVisit">Visit</button>
       </nav>
       <button class="lang-btn" id="hdrLangBtn">ع</button>
+      <button class="lang-btn" id="signOutBtn" title="Sign out" style="display:none;">🚪</button>
     </div>
   </header>
 
@@ -1344,6 +1345,7 @@
     <div class="card" style="text-align:center;">
       <button class="btn btn-red" id="goGamesBtn" style="width:100%;" onclick="goView('games')">🎮 Games (1 trial / day)</button>
     </div>
+    <button class="btn btn-soft" style="width:100%; margin-top:12px;" id="signOutBtn2" onclick="signOut()">🚪 Sign out / switch account</button>
   </section>
 
   <!-- ==================== SHEET DATA VIEW ==================== -->
@@ -2014,6 +2016,7 @@ const I18N = {
     geoFail: 'Location unavailable — drag the map',
     extraPh: 'Clarify more: building, floor, apartment, landmark…',
     alarmNew: '🚨 NEW ORDER', alarmStop: '🔕 Stop',
+    signOut: '🚪 Sign out', signOutSwitch: '🚪 Sign out / switch account', signedOut: 'Signed out — sign in with another account',
     empty: 'Empty',
     noResults: 'No results',
     add: '+ Add',
@@ -2142,6 +2145,7 @@ const I18N = {
     geoFail: 'مش قادرين نجيب موقعك — اسحب الخريطة',
     extraPh: 'وضح أكتر: العمارة، الدور، الشقة، علامة مميزة…',
     alarmNew: '🚨 طلب جديد وصل', alarmStop: '🔕 وقف الصوت',
+    signOut: '🚪 خروج', signOutSwitch: '🚪 خروج / دخول بحساب تاني', signedOut: 'خرجت — سجل دخول بحساب تاني',
     empty: 'فاضي',
     noResults: 'مفيش نتائج',
     add: '+ ضيف',
@@ -2517,6 +2521,8 @@ function applyLang() {
   document.getElementById('mapCancelBtn').textContent = tr.mapCancel;
   document.getElementById('mapGeoBtn').title = tr.myLoc;
   document.getElementById('alarmStopBtn').textContent = tr.alarmStop;
+  document.getElementById('signOutBtn').title = tr.signOut;
+  document.getElementById('signOutBtn2').textContent = tr.signOutSwitch;
   applyDataUser();
   document.getElementById('aboutTitle').textContent = tr.aboutTitle;
   document.getElementById('aboutTxt').textContent = tr.aboutTxt;
@@ -2578,6 +2584,7 @@ function goView(name) {
 function renderHeader() {
   const tr = T();
   document.getElementById('chkTable').textContent = displaySpot(state.table);
+  document.getElementById('signOutBtn').style.display = (state.customer && state.customer.name) ? '' : 'none';
 
   if (state.customer && state.customer.name) {
     document.getElementById('welcomeTitle').textContent = `${tr.welcome}, ${state.customer.name}`;
@@ -3952,6 +3959,25 @@ document.getElementById('earnBtn').onclick = () => {
 };
 document.getElementById('confirmEarnBtn').onclick = confirmEarn;
 
+
+function signOut() {
+  state.customer = null;
+  save('doz_customer_v1', null);
+  state.cart = [];
+  save('doz_cart_v1', state.cart);
+  state.adminOpen = false;
+  document.getElementById('custNameInput').value = '';
+  document.getElementById('custPhoneInput').value = '';
+  applyDataUser();
+  renderHeader();
+  renderCheckout();
+  renderBuyerOrders();
+  renderPercent();
+  goView('home');
+  openModal('welcomeModal');
+  toast(T().signedOut, true);
+}
+document.getElementById('signOutBtn').onclick = signOut;
 
 document.getElementById('saveCustBtn').onclick = async () => {
   const name = document.getElementById('custNameInput').value.trim();
